@@ -1,0 +1,66 @@
+{
+  "signature": {
+    "0": [
+      "sản_phẩm",
+      "tốt",
+      "chất_lượng"
+    ],
+    "1": [
+      "dây",
+      "sạc",
+      "cáp"
+    ],
+    "2": [
+      "kết_nối",
+      "tai",
+      "bên"
+    ],
+    "3": [
+      "đổi",
+      "ốp",
+      "bảo_hành"
+    ],
+    "4": [
+      "pin",
+      "nóng",
+      "tụt"
+    ],
+    "5": [
+      "âm_thanh",
+      "nghe",
+      "bass"
+    ],
+    "6": [
+      "đơ",
+      "màn_hình",
+      "máy"
+    ],
+    "7": [
+      "mượt",
+      "đẹp",
+      "chụp"
+    ],
+    "8": [
+      "nhiệt_tình",
+      "nhân_viên",
+      "phục_vụ"
+    ],
+    "9": [
+      "sản_phẩm",
+      "tốt",
+      "phảm"
+    ]
+  },
+  "names": {
+    "0": "Đánh giá chung: chất lượng, giá",
+    "1": "Cáp, củ sạc, sạc dự phòng",
+    "2": "Tai nghe: kết nối, lệch bên",
+    "3": "Bảo hành, đổi trả, hư hỏng",
+    "4": "Pin: nóng, tụt nhanh",
+    "5": "Âm thanh: bass, độ to",
+    "6": "Lỗi máy: đơ, lag, sim, wifi",
+    "7": "Trải nghiệm máy: mượt, camera",
+    "8": "Nhân viên, phục vụ",
+    "9": "Khen ngắn \"Sản phẩm tốt\""
+  }
+}

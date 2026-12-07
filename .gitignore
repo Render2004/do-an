@@ -1,0 +1,16 @@
+# Dữ liệu và mô hình: không đưa lên git
+data/
+models/
+kaggle_upload/
+
+# Môi trường và thông tin bí mật
+.venv/
+.env
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Streamlit
+.streamlit/secrets.toml

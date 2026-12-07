@@ -1,0 +1,27 @@
+{
+  "test": {
+    "n_samples": 2224,
+    "macro_f1_4class": 0.6429344769032619,
+    "accuracy_mean": 0.9163669064748202,
+    "precision_macro": 0.6825266119201092,
+    "recall_macro": 0.644500416947887,
+    "detect_f1_macro": 0.818166114747112,
+    "detect_f1_micro": 0.9074955383700178,
+    "sentiment_f1_macro": 0.5409237527768074,
+    "sentiment_f1_micro": 0.8158834027364664,
+    "exact_match": 0.45098920863309355
+  },
+  "dev": {
+    "n_samples": 1112,
+    "macro_f1_4class": 0.6427400816109011,
+    "accuracy_mean": 0.9187050359712231,
+    "precision_macro": 0.6962755365934217,
+    "recall_macro": 0.6431258277243848,
+    "detect_f1_macro": 0.8248775605470113,
+    "detect_f1_micro": 0.9103219981944026,
+    "sentiment_f1_macro": 0.5398604752219899,
+    "sentiment_f1_micro": 0.8176346674691544,
+    "exact_match": 0.45323741007194246
+  },
+  "best_epoch": 9
+}
