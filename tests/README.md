@@ -14,9 +14,10 @@ Một số script dùng đường dẫn tuyệt đối `D:/do-an/...`; nếu chu
 | `test_compare_page.py` | Trang So sánh bằng AppTest: mặc định 2 máy nhiều review nhất, chọn trùng máy, lọc hãng, đổi khía cạnh/cảm xúc, 2 máy ít review (ít dữ liệu); kiểm tra lại Dashboard | `python tests/test_compare_page.py` |
 | `test_llm_zero_shot.py` | Cải tiến (a), **không gọi API**: đọc JSON của LLM (hợp lệ, bọc ```json```, thiếu khóa, nhãn lạ, hỏng), schema, prompt zero-shot, mẫu 200 câu cố định theo seed, đọc cache (bỏ cache khác phiên bản prompt), đọc lỗi 429; in "KẾT QUẢ: ĐẠT" | `python tests/test_llm_zero_shot.py` |
 | `test_remote_assets.py` | Cải tiến (b), bản triển khai: tắt khi không đặt `REMOTE_ASSETS` (máy local), báo lỗi khi thiếu repo / repo thiếu file, tải giả. Thêm `--online`: chép code (không có `data/`, `models/`) ra thư mục tạm, tải thật từ repo riêng tư `Rustle04/do-an-demo-assets` (token `HF_TOKEN` trong `.env`), so mã băm với máy local, CSDL chỉ có dữ liệu mẫu, xóa bớt file rồi mở 5 trang bằng AppTest (common.py tự tải lại); in "KẾT QUẢ: ĐẠT" | `python tests/test_remote_assets.py` (thêm `--online`, khoảng 3 phút, cần mạng) |
+| `test_home_page.py` | Cải tiến (c), Trang chủ bằng AppTest: không lỗi, **không nạp mô hình** (thay `ReviewAnalyzer` bằng hàm báo lỗi), 3 chỉ số khớp CSDL, ví dụ tĩnh có thẻ Khen/Chê, mọi `page_link` trỏ tới trang có thật và đủ 4 trang, mục Về mô hình; chế độ MOCK: cảnh báo ở thanh bên, chuyển sang từng trang không lỗi; in "KẾT QUẢ: ĐẠT" | `python tests/test_home_page.py` |
 | `make_demo_upload.py` | Không phải kiểm thử: tạo `data/demo/review_shop_mau.xlsx` / `.csv` (210 review, 3 điện thoại, cột giống file người bán xuất ra) để tải lên khi demo, chụp ảnh | `python tests/make_demo_upload.py` |
 | `render_charts.py` | Xuất biểu đồ Dashboard ra HTML để chụp bằng Chrome headless và xem bằng mắt | `python tests/render_charts.py <thư_mục_ra> light` (hoặc `dark`) |
 
 Đo thời gian suy luận: `python src/inference.py --benchmark --n 1000` (và thêm `--no-topic`).
 
-Kết quả lần chạy gần nhất (55 ca, đều đạt) và bảng thời gian xử lý: `reports/test_cases.md`.
+Kết quả lần chạy gần nhất (62 ca, đều đạt) và bảng thời gian xử lý: `reports/test_cases.md`.

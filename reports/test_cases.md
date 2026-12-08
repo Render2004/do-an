@@ -6,7 +6,7 @@ Tài liệu này ghi các ca kiểm thử chức năng và số đo thời gian 
 
 | Mục | Giá trị |
 |---|---|
-| Ngày chạy | 08/12/2026 |
+| Ngày chạy | 08/12/2026 (nhóm TC – Trang chủ: 09/12/2026) |
 | Máy | Laptop Intel Core i5-11400H (6 nhân, 12 luồng, 2,7 GHz), RAM 16 GB, Windows 11; **chỉ dùng CPU** |
 | Phần mềm | Python 3.12.10, Streamlit 1.68.0, torch 2.15.0 (CPU), transformers 5.26.0, bertopic 0.17.4, underthesea 9.5.0 |
 | Mô hình | PhoBERT ABSA `phobert-absa-20261207-ep9`, BERTopic K = 10 (`bertopic-k10`) |
@@ -17,6 +17,7 @@ Các ca kiểm thử chạy tự động bằng script trong thư mục `tests/`
 | Script | Phạm vi |
 |---|---|
 | `tests/test_quick_page.py` | Trang Phân tích nhanh, Trang chủ |
+| `tests/test_home_page.py` | Trang chủ: không nạp mô hình, chỉ số, ví dụ kết quả, liên kết tới các trang |
 | `tests/test_upload_utils.py` | Đọc file tải lên, đoán cột, đọc số sao |
 | `tests/test_pages.py` | Trang Tải dữ liệu (mô hình thật) → Dashboard (bộ lọc) → xóa bộ dữ liệu |
 | `tests/test_upload_save.py` | Trang Tải dữ liệu: file lớn, chọn trùng cột, đặt tên, ghi đè; trang So sánh với dữ liệu tải lên (mô hình giả MOCK) |
@@ -119,7 +120,19 @@ Một ca **Đạt** khi hệ thống không phát sinh lỗi ngoài ý muốn v�
 | MH-05 | Danh sách rỗng | Trả về bảng rỗng đúng cột | Bảng 0 dòng × 29 cột | Đạt |
 | MH-06 | Review 562 token | Cắt ở 256 token, đánh dấu `truncated` | Đúng | Đạt |
 
-**Tổng hợp:** 55 ca kiểm thử (Phân tích nhanh 8, đọc file 14, phân tích hàng loạt và lưu 9, Dashboard 7, So sánh 6, CSDL 5, mô hình 6). Cả 55 ca đều đạt về chức năng; 5 ca có ghi chú về hạn chế (mục 4). Các ca HL-02 đến HL-08 và SS-06 chạy với mô hình giả (MOCK), vì chỉ kiểm tra luồng xử lý; HL-01 chạy với mô hình thật.
+### 2.8. Trang chủ
+
+| Mã | Thao tác | Kết quả mong đợi | Kết quả thực tế | Đánh giá |
+|---|---|---|---|---|
+| TC-01 | Mở Trang chủ (mô hình thật; bộ suy luận bị thay bằng hàm báo lỗi để phát hiện nếu trang nạp mô hình) | Không lỗi, không nạp mô hình | Mở trong 0,6 giây; không gọi bộ suy luận | Đạt |
+| TC-02 | Xem 3 chỉ số | Khớp CSDL | 3.522 review, 82 sản phẩm, 5.887 lượt nhắc khía cạnh | Đạt |
+| TC-03 | Xem ví dụ kết quả (lưu sẵn) | Thẻ khía cạnh có màu kèm chữ Khen/Chê, có chủ đề | Camera – Chê; Pin, Hiệu năng, Dịch vụ & phụ kiện – Khen; chủ đề "Trải nghiệm máy: mượt, camera" | Đạt |
+| TC-04 | Kiểm tra các liên kết | Liên kết trỏ tới trang có thật, đủ 4 trang | 8 liên kết, đủ Phân tích nhanh, Tải dữ liệu, Dashboard, So sánh | Đạt |
+| TC-05 | Chuyển từ Trang chủ sang từng trang được liên kết (MOCK) | 4 trang mở không lỗi | Đúng | Đạt |
+| TC-06 | Mở mục "Về mô hình" | Số liệu khớp `reports/results.md`, đủ 10 khía cạnh | Macro-F1 PhoBERT 0,643, SVM 0,620; đủ 10 khía cạnh | Đạt |
+| TC-07 | Chế độ mô hình giả (MOCK) | Thanh bên cảnh báo mô hình giả | Đúng; khi chạy mô hình thật thì không có cảnh báo | Đạt |
+
+**Tổng hợp:** 62 ca kiểm thử (Phân tích nhanh 8, đọc file 14, phân tích hàng loạt và lưu 9, Dashboard 7, So sánh 6, CSDL 5, mô hình 6, Trang chủ 7). Cả 62 ca đều đạt về chức năng; 5 ca có ghi chú về hạn chế (mục 4). Các ca HL-02 đến HL-08 và SS-06 chạy với mô hình giả (MOCK), vì chỉ kiểm tra luồng xử lý; HL-01 chạy với mô hình thật. TC-05 dùng MOCK để mở nhanh các trang.
 
 ## 3. Thời gian xử lý
 
