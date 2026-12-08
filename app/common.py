@@ -23,6 +23,22 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+import remote_assets  # noqa: E402
+
+# Bản triển khai trên máy chủ (Streamlit Community Cloud): biến lấy từ mục Secrets. Máy local không có
+# secrets và không đặt REMOTE_ASSETS, nên đoạn dưới không làm gì.
+SECRET_KEYS = ("REMOTE_ASSETS", "HF_ASSET_REPO", "HF_ASSET_REVISION", "HF_TOKEN")
+try:
+    if st.secrets.load_if_toml_exists():          # False (không báo lỗi) khi không có file secrets
+        for _k in SECRET_KEYS:
+            if _k in st.secrets and _k not in os.environ:
+                os.environ[_k] = str(st.secrets[_k])
+except Exception:
+    pass
+if remote_assets.enabled() and remote_assets.missing():
+    with st.spinner("Lần đầu khởi động máy chủ: đang tải mô hình và dữ liệu mẫu (khoảng 600 MB, 1–3 phút)…"):
+        remote_assets.ensure_assets()
+
 import db  # noqa: E402
 from inference import NO_ASPECT_TEXT, NO_TOPIC_NAME, ReviewAnalyzer  # noqa: E402
 
@@ -101,6 +117,8 @@ def sidebar_model_info() -> None:
         if is_mock():
             st.warning("Đang chạy **mô hình giả (MOCK)**: kết quả ngẫu nhiên, chỉ để thử giao diện.")
         st.caption(f"Mô hình: `{model_version_light()}`")
+        if remote_assets.enabled():
+            st.info("Bản demo trực tuyến: dữ liệu bạn tải lên chỉ lưu tạm, sẽ mất khi máy chủ khởi động lại.")
 
 
 def source_label(source: str) -> str:

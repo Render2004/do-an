@@ -332,3 +332,41 @@ Nhận xét:
 - LLM yếu nhất ở lớp Trung tính, vì không biết quy ước gán nhãn của ViSFD: ở PRICE, 24/28 câu Trung tính bị LLM đoán là Khen. Phần lớn các câu này có cụm "tốt/ngon trong tầm giá", "tốt so với tầm giá": ViSFD coi đó là nhắc giá một cách trung tính (khen máy, không khen giá), còn LLM hiểu là khen giá. PhoBERT học được quy ước này từ dữ liệu huấn luyện. Đây là giới hạn của zero-shot: thêm vài ví dụ (few-shot) hoặc mô tả quy ước vào prompt có thể cải thiện.
 - Kết luận cho hệ thống: LLM zero-shot cho độ chính xác cùng mức với PhoBERT mà không cần dữ liệu huấn luyện, nhưng chậm hơn khoảng 18 lần (trung vị), phụ thuộc mạng và hạn mức của bản miễn phí (nhiều lỗi 503 khi máy chủ quá tải), và tốn phí khi dùng nhiều. PhoBERT vẫn phù hợp hơn để chạy trong hệ thống; LLM có thể dùng để gán nhãn nháp cho khía cạnh hiếm hoặc dữ liệu mới (hướng phát triển).
 <!-- ABSA_LLM_END -->
+
+<!-- DEPLOY_START -->
+## Triển khai bản demo trực tuyến (cải tiến b, 9/12/2026)
+
+**Nền tảng:** Streamlit Community Cloud (miễn phí), app từ repo GitHub riêng tư, chỉ người được mời mới xem được.
+Không dùng Hugging Face Spaces vì ứng dụng Streamlit/Docker trên Spaces nay cần gói trả phí (PRO 9 USD/tháng).
+
+**Cách đưa mô hình lên máy chủ:** mô hình và dữ liệu mẫu không có trên GitHub; lần khởi động đầu, ứng dụng tải từ
+repo mô hình riêng tư trên Hugging Face Hub (`src/remote_assets.py`, bật bằng `REMOTE_ASSETS=1`).
+
+| Tài nguyên tải về | Dung lượng |
+|---|---|
+| PhoBERT ABSA (`models/phobert-absa/`) | 517 MB |
+| BERTopic K = 10 (`models/bertopic/`, không gồm embedding) | 0,35 MB |
+| CSDL dữ liệu mẫu (`data/app.db`: 3.522 review, 82 sản phẩm, 5.887 lượt nhắc khía cạnh) | 1,5 MB |
+| Embedding `bkai-foundation-models/vietnamese-bi-encoder` (công khai, tải khi nạp BERTopic) | khoảng 540 MB |
+
+**Bộ nhớ của ứng dụng (đo trên máy local, một tiến trình Python):**
+
+| Giai đoạn | RAM |
+|---|---|
+| torch + streamlit | 232 MB |
+| + PhoBERT | 1.033 MB |
+| + BERTopic và mô hình embedding | 1.745 MB |
+| Sau khi phân tích 200 review | 1.761 MB (đỉnh 1.783 MB) |
+
+Giới hạn của Streamlit Community Cloud (trang Status, số gần đúng): RAM tối đa khoảng 2,7 GB, CPU tối đa 2 nhân;
+ứng dụng không có truy cập trong 12 giờ sẽ ngủ.
+
+**Kiểm tra trước khi deploy (máy local):**
+- Bản sao code không có `data/`, `models/` tải đủ tài nguyên từ Hub trong khoảng 30 giây; mã băm trùng với máy local.
+- 5 trang chạy bằng mô hình tải về (Streamlit AppTest), ví dụ ở trang Phân tích nhanh cho cùng kết quả như máy local.
+- Server Streamlit thật chỉ có `.streamlit/secrets.toml` (như trên Streamlit Cloud) tự tải tài nguyên khi mở trang, log không lỗi.
+- Thư viện cho Linux (`app/requirements.txt`, Python 3.12) đều có bản wheel cài sẵn.
+
+**Giới hạn của bản demo:** SQLite trên máy chủ không bền (dữ liệu tải lên mất khi ứng dụng khởi động lại hoặc ngủ);
+lần mở đầu sau khi ngủ phải chờ tải lại mô hình; CPU dùng chung nên chậm hơn máy local.
+<!-- DEPLOY_END -->
