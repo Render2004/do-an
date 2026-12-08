@@ -1,0 +1,23 @@
+# Thư viện cho bản triển khai trên Streamlit Community Cloud (Linux, Python 3.12).
+# Streamlit Cloud tìm file này trước (cùng thư mục với app/Home.py), nên requirements.txt ở thư mục gốc
+# (bản đầy đủ cho máy local Windows) không bị ảnh hưởng. Phiên bản giữ đúng như máy local.
+# torch bản CPU lấy từ trang wheel của PyTorch (--find-links, không thay chỉ mục PyPI của các gói khác).
+--find-links https://download.pytorch.org/whl/cpu/torch/
+torch==2.15.0+cpu
+transformers==5.26.0
+tokenizers==0.23.3
+safetensors==0.8.0
+sentence-transformers==6.3.0
+bertopic==0.17.4
+umap-learn==0.6.0
+hdbscan==0.8.44
+underthesea==9.5.0
+underthesea_core==3.3.2
+huggingface_hub==2.6.0
+streamlit==1.68.0
+pandas==3.1.2
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+plotly==7.2.0
+openpyxl==3.1.5
