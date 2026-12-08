@@ -368,6 +368,9 @@ def run_llm(sample: pd.DataFrame, cfg: dict, model: str, delay: float, thinking:
             print(f"Hết hạn mức NGÀY sau {k - 1} câu. Chạy lại lệnh này sau 0 giờ (giờ Thái Bình "
                   f"Dương); các câu đã xong vẫn nằm trong cache.")
             return
+        except RuntimeError as e:          # 429/503 kéo dài: bỏ qua, lần chạy sau gọi lại
+            print(f"  [{k}/{len(todo)}] index {r.index}: bỏ qua ({e}); chạy lại --run để gọi lại")
+            continue
         rec["index"] = int(r.index)
         cache_path(model, r.index).write_text(json.dumps(rec, ensure_ascii=False, indent=1),
                                               encoding="utf-8")
@@ -485,7 +488,7 @@ def score(sample: pd.DataFrame, cfg: dict, model: str, write: bool) -> None:
 
     ok = info[info["has"]]
     n_err = int(ok["error"].notna().sum())
-    in_tok, out_tok, th_tok = ok["in_tok"].sum(), ok["out_tok"].sum(), ok["think_tok"].sum()
+    in_tok, out_tok, th_tok = (int(ok[c].sum()) for c in ("in_tok", "out_tok", "think_tok"))
     price_in, price_out = PAID_PRICE.get(model, (float("nan"), float("nan")))
     cost = (in_tok * price_in + (out_tok + th_tok) * price_out) / 1e6
     print(f"  LLM: lỗi JSON/nhãn {n_err}; token vào {in_tok:,}, ra {out_tok:,}, nghĩ {th_tok:,}; "
