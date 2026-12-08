@@ -514,13 +514,40 @@ def score(sample: pd.DataFrame, cfg: dict, model: str, write: bool) -> None:
     if n_have < len(sample):
         print(f"Chưa đủ mẫu ({n_have}/{len(sample)}): không ghi reports/results.md.")
         return
+    ea = error_analysis(y_true, {"llm": y_llm, "phobert": y_pho, "svm": y_svm}, cfg)
     block = results_block(sample, test, cfg, model, res, ok, agree, pho_ver, t_pho, t_svm,
-                          (in_tok, out_tok, th_tok, cost))
+                          (in_tok, out_tok, th_tok, cost), ea)
     write_results_section("ABSA_LLM", block)
     print("Đã ghi mục ABSA_LLM vào reports/results.md")
 
 
-def results_block(sample, test, cfg, model, res, ok, agree, pho_ver, t_pho, t_svm, tokens) -> str:
+def fmt_int(x: int) -> str:
+    return f"{int(x):,}".replace(",", ".")
+
+
+def error_analysis(y_true: np.ndarray, preds: dict, cfg: dict) -> dict:
+    """Số liệu cho phần nhận xét: precision/recall phát hiện, F1 từng lớp cảm xúc (gộp 10 khía
+    cạnh), nhầm Trung tính → Khen ở PRICE, gán thừa GENERAL."""
+    from sklearn.metrics import precision_recall_fscore_support
+
+    A = cfg["aspects"]
+    out = {}
+    for m, y in preds.items():
+        g, q = y_true > 0, y > 0
+        _, _, f, _ = precision_recall_fscore_support(y_true.ravel(), y.ravel(), labels=[1, 2, 3],
+                                                     zero_division=0)
+        jp, jg = A.index("PRICE"), A.index("GENERAL")
+        out[m] = {"det_p": (g & q).sum() / max(q.sum(), 1), "det_r": (g & q).sum() / g.sum(),
+                  "n_pred": int(q.sum()), "n_true": int(g.sum()),
+                  "f1_pos": f[0], "f1_neu": f[1], "f1_neg": f[2],
+                  "price_neu": int((y_true[:, jp] == 2).sum()),
+                  "price_neu_as_pos": int(((y_true[:, jp] == 2) & (y[:, jp] == 1)).sum()),
+                  "general_fp": int(((y_true[:, jg] == 0) & (y[:, jg] > 0)).sum())}
+    return out
+
+
+def results_block(sample, test, cfg, model, res, ok, agree, pho_ver, t_pho, t_svm, tokens,
+                  ea) -> str:
     in_tok, out_tok, th_tok, cost = tokens
     n = len(sample)
     names = cfg["aspect_names_vi"]
@@ -577,15 +604,18 @@ def results_block(sample, test, cfg, model, res, ok, agree, pho_ver, t_pho, t_sv
           "| | LLM (Gemini API) | PhoBERT (CPU máy cá nhân) | SVM (CPU) |", "|---|---|---|---|",
           f"| Thời gian TB mỗi câu | {fmt(lat.mean(), 2)} giây | {fmt(np.mean(t_pho) * 1000, 0)} ms "
           f"| {fmt(np.mean(t_svm) * 1000, 1)} ms |",
-          f"| Trung vị / lớn nhất | {fmt(lat.median(), 2)} / {fmt(lat.max(), 2)} giây | "
-          f"{fmt(np.median(t_pho) * 1000, 0)} / {fmt(np.max(t_pho) * 1000, 0)} ms | "
-          f"{fmt(np.median(t_svm) * 1000, 1)} / {fmt(np.max(t_svm) * 1000, 1)} ms |",
+          f"| Trung vị / P90 / lớn nhất | {fmt(lat.median(), 2)} / {fmt(lat.quantile(.9), 1)} / "
+          f"{fmt(lat.max(), 1)} giây | {fmt(np.median(t_pho) * 1000, 0)} / "
+          f"{fmt(np.quantile(t_pho, .9) * 1000, 0)} / {fmt(np.max(t_pho) * 1000, 0)} ms | "
+          f"{fmt(np.median(t_svm) * 1000, 1)} / {fmt(np.quantile(t_svm, .9) * 1000, 1)} / "
+          f"{fmt(np.max(t_svm) * 1000, 1)} ms |",
           f"| Chi phí {n} câu | 0 USD (bản miễn phí); bản trả phí khoảng {fmt(cost, 4)} USD | "
           "0 (chạy trên máy) | 0 |",
           f"| Quy đổi 1.000 review | khoảng {fmt(cost / n * 1000, 3)} USD (trả phí) | 0 | 0 |",
           "",
-          f"- Token: vào {in_tok:,}, ra {out_tok:,}, suy nghĩ (thinking) {th_tok:,}; TB mỗi câu "
-          f"{in_tok / n:.0f} vào, {(out_tok + th_tok) / n:.0f} ra (gồm thinking).".replace(",", "."),
+          f"- Token: vào {fmt_int(in_tok)}, ra {fmt_int(out_tok)}, suy nghĩ (thinking) "
+          f"{fmt_int(th_tok)}; TB mỗi câu {in_tok / n:.0f} vào, {(out_tok + th_tok) / n:.0f} ra "
+          "(gồm thinking). Mô hình không dùng thinking ở cấu hình mặc định.",
           f"- Giá bản trả phí của `{model}` tra ngày {PRICE_DATE}: {fmt(price_in, 2)} USD / 1 triệu "
           f"token vào, {fmt(price_out, 2)} USD / 1 triệu token ra (token thinking tính như token ra).",
           f"- Thời gian LLM là thời gian một lần gọi API (mạng + máy chủ), chưa tính khoảng chờ "
@@ -595,11 +625,50 @@ def results_block(sample, test, cfg, model, res, ok, agree, pho_ver, t_pho, t_sv
           "(`inference.py --benchmark --no-topic`).",
           f"- Phản hồi JSON lỗi hoặc thiếu khóa: {n_err}/{n} câu (tính là không có khía cạnh nào). "
           f"Số câu phải gọi lại vì lỗi 429/máy chủ: {retries}.",
-          f"- PhoBERT chạy lại trên máy khớp dự đoán lúc chấm trên Kaggle: {agree:.1%}.",
+          f"- PhoBERT chạy lại trên máy khớp dự đoán lúc chấm trên Kaggle: {fmt(agree * 100, 0)}%.",
           "- Bản miễn phí: Google có thể dùng nội dung gửi lên để cải thiện sản phẩm; chỉ gửi câu "
           "của UIT-ViSFD (dữ liệu công khai). LLM không được đưa vào ứng dụng.",
           "- Dự đoán từng câu: `reports/llm/llm_predictions.csv`; F1 theo khía cạnh: "
           "`reports/llm/llm_per_aspect.csv`."]
+
+    e, o = ea, {k: r["overall"] for k, r in res.items()}
+    lead = "LLM" if o["llm"]["macro_f1_4class"] > o["phobert"]["macro_f1_4class"] else "PhoBERT"
+    L += ["", "### Phân tích lỗi", "",
+          "| | LLM | PhoBERT | SVM |", "|---|---|---|---|",
+          "| Precision phát hiện khía cạnh | " + " | ".join(fmt(e[m]["det_p"]) for m in e) + " |",
+          "| Recall phát hiện khía cạnh | " + " | ".join(fmt(e[m]["det_r"]) for m in e) + " |",
+          f"| Số lượt khía cạnh dự đoán (thật: {e['llm']['n_true']}) | "
+          + " | ".join(str(e[m]["n_pred"]) for m in e) + " |",
+          "| F1 lớp Khen / Trung tính / Chê (gộp 10 khía cạnh) | "
+          + " | ".join(f"{fmt(e[m]['f1_pos'])} / {fmt(e[m]['f1_neu'])} / {fmt(e[m]['f1_neg'])}"
+                       for m in e) + " |",
+          f"| PRICE Trung tính ({e['llm']['price_neu']} câu) bị đoán thành Khen | "
+          + " | ".join(str(e[m]["price_neu_as_pos"]) for m in e) + " |",
+          "| GENERAL gán thừa (câu không nhắc mà dự đoán có) | "
+          + " | ".join(str(e[m]["general_fp"]) for m in e) + " |",
+          "",
+          "Nhận xét:",
+          f"- Theo độ đo chính (Macro-F1 4 lớp, trung bình 10 khía cạnh), {lead} cao nhất. Độ đo "
+          "này chia đều cho từng khía cạnh và từng lớp, nên khía cạnh hiếm có trọng số lớn: LLM "
+          f"vượt xa ở STORAGE ({fmt(per['llm'].loc['STORAGE', 'f1'])} so với PhoBERT "
+          f"{fmt(per['phobert'].loc['STORAGE', 'f1'])}), khía cạnh mà PhoBERT gần như không học "
+          "được vì ViSFD chỉ có 132 câu STORAGE.",
+          "- Ở các độ đo tính trên từng lượt (micro) và đúng cả câu, PhoBERT tốt hơn. LLM nhận ra "
+          f"nhiều khía cạnh hơn (recall {fmt(e['llm']['det_r'])}) nhưng gán thừa nhiều "
+          f"(precision {fmt(e['llm']['det_p'])}; {e['llm']['n_pred']} lượt dự đoán so với "
+          f"{e['llm']['n_true']} lượt thật), nhất là GENERAL ({e['llm']['general_fp']} câu).",
+          "- LLM yếu nhất ở lớp Trung tính, vì không biết quy ước gán nhãn của ViSFD: ở PRICE, "
+          f"{e['llm']['price_neu_as_pos']}/{e['llm']['price_neu']} câu Trung tính bị LLM đoán là "
+          "Khen. Phần lớn các câu này có cụm \"tốt/ngon trong tầm giá\", \"tốt so với tầm giá\": "
+          "ViSFD coi đó là nhắc giá một cách trung tính (khen máy, không khen giá), còn LLM hiểu là "
+          "khen giá. PhoBERT học được quy ước này từ dữ liệu huấn luyện. Đây là giới hạn của "
+          "zero-shot: thêm vài ví dụ (few-shot) hoặc mô tả quy ước vào prompt có thể cải thiện.",
+          "- Kết luận cho hệ thống: LLM zero-shot cho độ chính xác cùng mức với PhoBERT mà không "
+          "cần dữ liệu huấn luyện, nhưng chậm hơn khoảng "
+          f"{lat.median() / np.median(t_pho):.0f} lần (trung vị), phụ thuộc mạng và hạn mức của bản "
+          "miễn phí (nhiều lỗi 503 khi máy chủ quá tải), và tốn phí khi dùng nhiều. PhoBERT vẫn "
+          "phù hợp hơn để chạy trong hệ thống; LLM có thể dùng để gán nhãn nháp cho khía cạnh hiếm "
+          "hoặc dữ liệu mới (hướng phát triển)."]
     return "\n".join(L)
 
 

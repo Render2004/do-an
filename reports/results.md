@@ -250,3 +250,85 @@ Nhận xét: PhoBERT hơn SVM ở mọi độ đo tổng, rõ nhất ở F1 cả
 
 Hình: `figures/phobert_confusion_test.png`. File chi tiết: `reports/phobert/` (F1 theo khía cạnh dev/test, log huấn luyện, dự đoán từng câu test).
 <!-- ABSA_PHOBERT_END -->
+
+<!-- ABSA_LLM_START -->
+## ABSA: PhoBERT so với LLM zero-shot (Gemini, bản miễn phí)
+
+Script: `python src/llm_zero_shot.py --run` rồi `--score --write`. Mô hình LLM: `gemini-3.5-flash-lite` (phiên bản trả về: gemini-3.5-flash-lite), gọi qua Gemini API bản miễn phí, zero-shot (prompt chỉ có định nghĩa 10 khía cạnh và 4 lớp, không có ví dụ), đầu ra ép theo JSON schema, prompt phiên bản 1.0, ngày gọi API: 2026-12-08. LLM nhận câu gốc; PhoBERT (`phobert-absa-20261207-ep9`) và SVM nhận câu qua `src/preprocess.py` như khi dùng thật. Cả ba được chấm bằng cùng `evaluate()` (`src/evaluate.py`).
+
+**Mẫu:** 200 câu thuộc tập **test** UIT-ViSFD, seed 42, phân tầng: mỗi khía cạnh ít nhất 15 câu nhắc, ít nhất 3 câu Trung tính (nếu có), phần còn lại ngẫu nhiên. Danh sách câu: `reports/llm/sample_ids.csv`. Vì cố ý lấy thêm khía cạnh hiếm, phân bố mẫu khác toàn tập test, nên **số đo dưới đây chỉ dùng để so 3 mô hình với nhau trên cùng mẫu, không so với số trên toàn bộ 2.224 câu test** (PhoBERT 0,643; SVM 0,620).
+
+| Khía cạnh | Câu nhắc (mẫu) | % mẫu | Câu nhắc (test) | % test | Trung tính (mẫu) |
+|---|---|---|---|---|---|
+| SCREEN (Màn hình) | 30 | 15% | 269 | 12% | 3 |
+| CAMERA (Camera) | 66 | 33% | 588 | 26% | 9 |
+| FEATURES (Tính năng) | 62 | 31% | 711 | 32% | 3 |
+| BATTERY (Pin) | 91 | 46% | 1.014 | 46% | 5 |
+| PERFORMANCE (Hiệu năng) | 113 | 56% | 1.172 | 53% | 10 |
+| STORAGE (Bộ nhớ) | 16 | 8% | 27 | 1% | 3 |
+| DESIGN (Thiết kế) | 44 | 22% | 398 | 18% | 3 |
+| PRICE (Giá) | 52 | 26% | 569 | 26% | 28 |
+| GENERAL (Tổng thể) | 130 | 65% | 1.381 | 62% | 14 |
+| SER&ACC (Dịch vụ & phụ kiện) | 41 | 20% | 593 | 27% | 3 |
+| (không khía cạnh nào) | 2 | 1% | 37 | 2% | 0 |
+
+### Kết quả trên 200 câu
+
+| Độ đo | LLM zero-shot | PhoBERT | TF-IDF + SVM |
+|---|---|---|---|
+| **Macro-F1 4 lớp** (độ đo chính) | **0,704** | 0,649 | 0,572 |
+| F1 phát hiện khía cạnh (micro) | 0,882 | **0,903** | 0,830 |
+| F1 phát hiện khía cạnh (macro) | **0,862** | 0,826 | 0,794 |
+| F1 cảm xúc (micro) | 0,771 | **0,809** | 0,695 |
+| F1 cảm xúc (macro) | **0,632** | 0,551 | 0,461 |
+| Đúng cả 10 khía cạnh | 0,310 | **0,430** | 0,230 |
+
+F1 4 lớp theo khía cạnh:
+
+| Khía cạnh | Câu nhắc | LLM | PhoBERT | SVM |
+|---|---|---|---|---|
+| SCREEN (Màn hình) | 30 | 0,648 | 0,656 | 0,592 |
+| CAMERA (Camera) | 66 | 0,896 | 0,791 | 0,744 |
+| FEATURES (Tính năng) | 62 | 0,743 | 0,571 | 0,523 |
+| BATTERY (Pin) | 91 | 0,741 | 0,701 | 0,707 |
+| PERFORMANCE (Hiệu năng) | 113 | 0,683 | 0,657 | 0,557 |
+| STORAGE (Bộ nhớ) | 16 | 0,754 | 0,296 | 0,349 |
+| DESIGN (Thiết kế) | 44 | 0,727 | 0,578 | 0,464 |
+| PRICE (Giá) | 52 | 0,567 | 0,844 | 0,634 |
+| GENERAL (Tổng thể) | 130 | 0,641 | 0,795 | 0,585 |
+| SER&ACC (Dịch vụ & phụ kiện) | 41 | 0,638 | 0,600 | 0,567 |
+
+### Thời gian và chi phí
+
+| | LLM (Gemini API) | PhoBERT (CPU máy cá nhân) | SVM (CPU) |
+|---|---|---|---|
+| Thời gian TB mỗi câu | 5,29 giây | 79 ms | 10,5 ms |
+| Trung vị / P90 / lớn nhất | 1,26 / 14,7 / 93,0 giây | 70 / 110 / 257 ms | 9,6 / 15,2 / 30,8 ms |
+| Chi phí 200 câu | 0 USD (bản miễn phí); bản trả phí khoảng 0,0711 USD | 0 (chạy trên máy) | 0 |
+| Quy đổi 1.000 review | khoảng 0,355 USD (trả phí) | 0 | 0 |
+
+- Token: vào 103.112, ra 16.062, suy nghĩ (thinking) 0; TB mỗi câu 516 vào, 80 ra (gồm thinking). Mô hình không dùng thinking ở cấu hình mặc định.
+- Giá bản trả phí của `gemini-3.5-flash-lite` tra ngày 08/12/2026: 0,30 USD / 1 triệu token vào, 2,50 USD / 1 triệu token ra (token thinking tính như token ra).
+- Thời gian LLM là thời gian một lần gọi API (mạng + máy chủ), chưa tính khoảng chờ 6,5 giây giữa hai lần gọi để không vượt giới hạn số lần gọi mỗi phút của bản miễn phí. Với giới hạn đó, 1.000 review mất ít nhất khoảng 108 phút; PhoBERT trên CPU mất khoảng 39 giây (`inference.py --benchmark --no-topic`).
+- Phản hồi JSON lỗi hoặc thiếu khóa: 0/200 câu (tính là không có khía cạnh nào). Số câu phải gọi lại vì lỗi 429/máy chủ: 38.
+- PhoBERT chạy lại trên máy khớp dự đoán lúc chấm trên Kaggle: 100%.
+- Bản miễn phí: Google có thể dùng nội dung gửi lên để cải thiện sản phẩm; chỉ gửi câu của UIT-ViSFD (dữ liệu công khai). LLM không được đưa vào ứng dụng.
+- Dự đoán từng câu: `reports/llm/llm_predictions.csv`; F1 theo khía cạnh: `reports/llm/llm_per_aspect.csv`.
+
+### Phân tích lỗi
+
+| | LLM | PhoBERT | SVM |
+|---|---|---|---|
+| Precision phát hiện khía cạnh | 0,829 | 0,906 | 0,876 |
+| Recall phát hiện khía cạnh | 0,943 | 0,899 | 0,789 |
+| Số lượt khía cạnh dự đoán (thật: 645) | 733 | 640 | 581 |
+| F1 lớp Khen / Trung tính / Chê (gộp 10 khía cạnh) | 0,851 / 0,314 / 0,753 | 0,874 / 0,545 / 0,775 | 0,777 / 0,390 / 0,641 |
+| PRICE Trung tính (28 câu) bị đoán thành Khen | 24 | 0 | 2 |
+| GENERAL gán thừa (câu không nhắc mà dự đoán có) | 34 | 11 | 19 |
+
+Nhận xét:
+- Theo độ đo chính (Macro-F1 4 lớp, trung bình 10 khía cạnh), LLM cao nhất. Độ đo này chia đều cho từng khía cạnh và từng lớp, nên khía cạnh hiếm có trọng số lớn: LLM vượt xa ở STORAGE (0,754 so với PhoBERT 0,296), khía cạnh mà PhoBERT gần như không học được vì ViSFD chỉ có 132 câu STORAGE.
+- Ở các độ đo tính trên từng lượt (micro) và đúng cả câu, PhoBERT tốt hơn. LLM nhận ra nhiều khía cạnh hơn (recall 0,943) nhưng gán thừa nhiều (precision 0,829; 733 lượt dự đoán so với 645 lượt thật), nhất là GENERAL (34 câu).
+- LLM yếu nhất ở lớp Trung tính, vì không biết quy ước gán nhãn của ViSFD: ở PRICE, 24/28 câu Trung tính bị LLM đoán là Khen. Phần lớn các câu này có cụm "tốt/ngon trong tầm giá", "tốt so với tầm giá": ViSFD coi đó là nhắc giá một cách trung tính (khen máy, không khen giá), còn LLM hiểu là khen giá. PhoBERT học được quy ước này từ dữ liệu huấn luyện. Đây là giới hạn của zero-shot: thêm vài ví dụ (few-shot) hoặc mô tả quy ước vào prompt có thể cải thiện.
+- Kết luận cho hệ thống: LLM zero-shot cho độ chính xác cùng mức với PhoBERT mà không cần dữ liệu huấn luyện, nhưng chậm hơn khoảng 18 lần (trung vị), phụ thuộc mạng và hạn mức của bản miễn phí (nhiều lỗi 503 khi máy chủ quá tải), và tốn phí khi dùng nhiều. PhoBERT vẫn phù hợp hơn để chạy trong hệ thống; LLM có thể dùng để gán nhãn nháp cho khía cạnh hiếm hoặc dữ liệu mới (hướng phát triển).
+<!-- ABSA_LLM_END -->
