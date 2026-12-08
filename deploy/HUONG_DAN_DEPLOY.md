@@ -4,6 +4,8 @@ Bản demo chạy cùng code với máy local. Khác biệt duy nhất: mô hìn
 lần khởi động đầu tiên ứng dụng tải chúng từ repo **riêng tư** trên Hugging Face Hub (`src/remote_assets.py`,
 chỉ chạy khi đặt `REMOTE_ASSETS=1`).
 
+**Bản demo đang chạy (deploy 9/12/2026):** https://review-absa-data.streamlit.app/ (riêng tư, chỉ người được mời xem được).
+
 ## Đã chuẩn bị sẵn
 
 | Thứ | Ở đâu |
