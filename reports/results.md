@@ -367,6 +367,10 @@ Giới hạn của Streamlit Community Cloud (trang Status, số gần đúng): 
 - Server Streamlit thật chỉ có `.streamlit/secrets.toml` (như trên Streamlit Cloud) tự tải tài nguyên khi mở trang, log không lỗi.
 - Thư viện cho Linux (`app/requirements.txt`, Python 3.12) đều có bản wheel cài sẵn.
 
+**Kết quả trên máy chủ (9/12/2026):** bản demo chạy tại https://review-absa-data.streamlit.app/ (Python 3.12, deploy từ nhánh `main`).
+- Truy cập khi chưa đăng nhập bị chuyển hướng (HTTP 303) sang trang đăng nhập của Streamlit: chỉ người được mời xem được.
+- Người dùng (đã đăng nhập) kiểm tra: Trang chủ hiện đúng 3.522 review, 82 sản phẩm, 5.887 lượt nhắc khía cạnh và dòng "Bản demo trực tuyến"; ví dụ đầu ở trang Phân tích nhanh cho Camera – Chê, Pin – Khen, Giá – Khen (chưa chắc), giống máy local; Dashboard và So sánh hiển thị biểu đồ; log máy chủ không có lỗi và không vượt giới hạn tài nguyên.
+
 **Giới hạn của bản demo:** SQLite trên máy chủ không bền (dữ liệu tải lên mất khi ứng dụng khởi động lại hoặc ngủ);
 lần mở đầu sau khi ngủ phải chờ tải lại mô hình; CPU dùng chung nên chậm hơn máy local.
 <!-- DEPLOY_END -->
