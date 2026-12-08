@@ -12,6 +12,7 @@ Một số script dùng đường dẫn tuyệt đối `D:/do-an/...`; nếu chu
 | `test_pages.py` | Trang Tải dữ liệu (file lỗi, 30 review thật, lưu) → Dashboard (các bộ lọc) → xóa bộ thử `__test_upload__` | `python tests/test_pages.py` |
 | `test_upload_save.py` | Trang Tải dữ liệu với mô hình giả (MOCK): file 5.010 dòng, chọn trùng cột, tên trống / trùng dữ liệu mẫu / trùng tên, ghi đè; trang So sánh với bộ tải lên. Ghi vào `data/app.db` rồi tự xóa bộ `__test_save__` | `python tests/test_upload_save.py` |
 | `test_compare_page.py` | Trang So sánh bằng AppTest: mặc định 2 máy nhiều review nhất, chọn trùng máy, lọc hãng, đổi khía cạnh/cảm xúc, 2 máy ít review (ít dữ liệu); kiểm tra lại Dashboard | `python tests/test_compare_page.py` |
+| `test_llm_zero_shot.py` | Cải tiến (a), **không gọi API**: đọc JSON của LLM (hợp lệ, bọc ```json```, thiếu khóa, nhãn lạ, hỏng), schema, prompt zero-shot, mẫu 200 câu cố định theo seed, đọc cache (bỏ cache khác phiên bản prompt), đọc lỗi 429; in "KẾT QUẢ: ĐẠT" | `python tests/test_llm_zero_shot.py` |
 | `make_demo_upload.py` | Không phải kiểm thử: tạo `data/demo/review_shop_mau.xlsx` / `.csv` (210 review, 3 điện thoại, cột giống file người bán xuất ra) để tải lên khi demo, chụp ảnh | `python tests/make_demo_upload.py` |
 | `render_charts.py` | Xuất biểu đồ Dashboard ra HTML để chụp bằng Chrome headless và xem bằng mắt | `python tests/render_charts.py <thư_mục_ra> light` (hoặc `dark`) |
 
