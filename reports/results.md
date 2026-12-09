@@ -374,3 +374,56 @@ Giới hạn của Streamlit Community Cloud (trang Status, số gần đúng): 
 **Giới hạn của bản demo:** SQLite trên máy chủ không bền (dữ liệu tải lên mất khi ứng dụng khởi động lại hoặc ngủ);
 lần mở đầu sau khi ngủ phải chờ tải lại mô hình; CPU dùng chung nên chậm hơn máy local.
 <!-- DEPLOY_END -->
+
+<!-- TOPIC_NMF_START -->
+## Mô hình chủ đề: bổ sung NMF (cải tiến d)
+
+Cùng cách chấm như mục "Mô hình chủ đề" ở trên: 8,823 review (còn ít nhất 2 từ sau khi bỏ stopword, trên 9,111), cột `text_topic` (`src/preprocess.py` 1.0), cùng dictionary, top 10 từ mỗi chủ đề. Số BERTopic và LDA lấy từ `reports/topic_k_grid.csv` (không huấn luyện lại); kiểm tra: chấm lại từ khóa BERTopic K = 10 ra c_v 0.6241, khớp số đã lưu. Tạo bằng `python src/topic_nmf.py --write`.
+
+Cấu hình NMF (scikit-learn): TF-IDF 8,823 review × 1,591 từ (bỏ từ có mặt ở < 5 review hoặc > 50% review, giống bộ lọc của LDA); `init="nndsvda"` (tất định), `random_state=42`, `max_iter=1000`; mất mát Frobenius cho cả dải K, thêm một lần KL divergence (`solver="mu"`) ở K = 10. Chủ đề của một review = chủ đề có trọng số lớn nhất trong W.
+
+### So sánh ba mô hình ở K = 10
+
+| Mô hình | c_v | NPMI | Diversity |
+|---|---|---|---|
+| BERTopic | 0.6241 | 0.0826 | 0.812 |
+| LDA | 0.5905 | 0.0389 | 0.760 |
+| NMF (Frobenius) | 0.5934 | 0.0800 | 0.750 |
+| NMF (KL divergence) | 0.6058 | 0.0662 | 0.900 |
+
+### Quét số chủ đề K (NMF, Frobenius)
+
+| K | c_v | NPMI | Diversity | Chủ đề lớn nhất (% review) | Thời gian huấn luyện (giây) |
+|---|---|---|---|---|---|
+| 5 | 0.6443 | 0.1029 | 0.920 | 44% | 0.2 |
+| 8 | 0.6124 | 0.0855 | 0.787 | 31% | 0.2 |
+| 10 | 0.5934 | 0.0800 | 0.750 | 19% | 0.2 |
+| 12 | 0.5689 | 0.0677 | 0.717 | 16% | 0.6 |
+| 15 | 0.5606 | 0.0538 | 0.693 | 13% | 0.2 |
+| 20 | 0.5497 | 0.0310 | 0.640 | 11% | 0.8 |
+| 25 | 0.5401 | 0.0186 | 0.644 | 11% | 1.0 |
+| 30 | 0.5263 | 0.0067 | 0.600 | 9% | 1.8 |
+
+K có c_v cao nhất của NMF: **K = 5** (c_v 0.6443, NPMI 0.1029). Hình: `reports/figures/topic_coherence_k_3models.png` (ba mô hình, ba độ đo theo K).
+
+### Từ khóa NMF ở K = 10 (Frobenius)
+
+| Chủ đề | Số review | Từ khóa |
+|---|---|---|
+| 0 | 330 | tốt, sử_dụng, chất_lượng, hàng, sài, xài, phục_vụ, âm_thanh, cáp, nhanh |
+| 1 | 892 | sạc, nhanh, dây, cục, chậm, đầy, cáp, lần, nóng, dự_phòng |
+| 2 | 1,358 | nghe, tai, bên, kết_nối, âm_thanh, nhạc, phải, nhỏ, trái, đeo |
+| 3 | 1,669 | mua, tháng, đổi, bảo_hành, ngày, điện_thoại, về, hàng, lỗi, bên |
+| 4 | 617 | nhân_viên, nhiệt_tình, tư_vấn, hàng, phục_vụ, chu_đáo, thân_thiện, giao, vui_vẻ, dễ_thương |
+| 5 | 593 | sản_phẩm, hài_lòng, chất_lượng, tuyệt_vời, đẹp, giao, về, ưng_ý, giới_thiệu, khác |
+| 6 | 687 | dùng, thấy, tháng, ổn, thời_gian, hiện_tại, biết, hỏng, ổn_định, vấn_đề |
+| 7 | 769 | pin, hết, nhanh, tụt, trâu, ngày, đầy, sài, tuột, mau |
+| 8 | 1,191 | máy, đẹp, nóng, mượt, sài, lỗi, sử_dụng, màn_hình, đơ, chụp |
+| 9 | 699 | ổn, giá, xài, tầm, thấy, tạm, rẻ, đẹp, âm_thanh, tiền |
+
+18 review không được gán chủ đề vì mọi từ của chúng đều bị bộ lọc TF-IDF loại (W toàn 0); tổng số review trong bảng là 8,805.
+
+**Nhận xét.** Ở cùng K = 10, BERTopic vẫn cao nhất ở cả ba độ đo (c_v 0,624; NPMI 0,083; diversity 0,812). NMF (Frobenius) đứng thứ hai về c_v (0,593) và NPMI (0,080), gần BERTopic hơn LDA nhiều về NPMI (LDA 0,039), nhưng diversity thấp nhất (0,750): các từ chung như "âm_thanh", "sài", "hàng", "về" lặp lại ở nhiều chủ đề. NMF với KL divergence đổi lại diversity cao nhất (0,900), c_v 0,606 nhưng NPMI giảm (0,066). Giống LDA, NMF đạt c_v và NPMI cao nhất ở K = 5 (c_v 0,644, cao hơn mọi mô hình ở mọi K trong dải quét), và cả ba độ đo giảm dần khi K tăng (diversity còn 0,600 ở K = 30). Như đã nói ở mục trên, 5 chủ đề quá thô cho người bán, nên so sánh chính đặt ở K = 10.
+
+Về từ khóa ở K = 10: NMF tách rõ các nhóm tai nghe (2), nhân viên/phục vụ (4), pin (7), sạc/cáp (1), bảo hành/đổi trả (3), và có riêng một chủ đề giá (9: "giá, tầm, rẻ, tiền"), điều BERTopic gộp vào "Đánh giá chung: chất lượng, giá". Điểm yếu: chủ đề 0 trộn lời khen chung với "cáp", "âm_thanh"; chủ đề 6 chỉ gồm từ chỉ thời gian sử dụng ("dùng, thấy, tháng, hiện_tại"); chủ đề 8 gộp khen máy ("đẹp, mượt") với lỗi máy ("nóng, lỗi, đơ"), trong khi BERTopic tách thành "Trải nghiệm máy" và "Lỗi máy"; và không có chủ đề âm thanh riêng. NMF rất nhanh (huấn luyện dưới 2 giây mỗi K trên CPU, không cần mô hình embedding), nên là đối chứng mạnh và rẻ; hệ thống vẫn dùng BERTopic K = 10. NMF không đưa vào ứng dụng.
+<!-- TOPIC_NMF_END -->
