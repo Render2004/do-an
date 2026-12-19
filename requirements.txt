@@ -40,6 +40,7 @@ jsonschema-specifications==2025.9.1
 kernels==0.19.1
 kiwisolver==1.5.1
 llvmlite==0.50.0
+lxml==6.2.1
 markdown-it-py==4.3.0
 MarkupSafe==3.0.3
 matplotlib==3.11.2
@@ -67,6 +68,7 @@ Pygments==2.21.0
 pynndescent==0.8.0
 pyparsing==3.3.3
 python-dateutil==4.0.0
+python-docx==1.2.0  # chỉ để tạo báo cáo (report/build_report.py), app không dùng
 python-dotenv==1.2.4
 python-multipart==0.0.34
 PyYAML==6.0.4
