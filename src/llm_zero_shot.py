@@ -1,6 +1,6 @@
 """
 llm_zero_shot.py — So sánh PhoBERT với LLM zero-shot (Gemini, bản miễn phí) trên một mẫu
-khoảng 200 câu thuộc tập TEST của UIT-ViSFD. Cải tiến tùy chọn (a), CLAUDE.md mục 13.2.
+khoảng 200 câu thuộc tập TEST của UIT-ViSFD. Cải tiến tùy chọn (a), README.md mục 13.2.
 
 Cách làm
   1. Chọn mẫu phân tầng từ tập test (seed cố định), lưu danh sách ở reports/llm/sample_ids.csv
@@ -54,7 +54,7 @@ N_SAMPLE = 200
 MIN_ASPECT = 15          # mỗi khía cạnh ít nhất 15 câu nhắc trong mẫu (nếu tập test có đủ)
 MIN_NEUTRAL = 3          # mỗi khía cạnh ít nhất 3 câu Trung tính (nếu có)
 
-# Mô hình mặc định: Gemini 3.5 Flash-Lite. Lý do chọn (tra ngày 08/12/2026, CLAUDE.md mục 13.2):
+# Mô hình mặc định: Gemini 3.5 Flash-Lite. Lý do chọn (tra ngày 08/12/2026, README.md mục 13.2):
 #  - thuộc bản miễn phí, ổn định (Stable), trang Models khuyên dùng cho dự án mới;
 #  - nhóm Flash-Lite có hạn mức ngày cao nhất trong các mô hình văn bản miễn phí (báo cáo bên
 #    thứ ba: khoảng 10–15 RPM, 500 RPD; Flash chỉ khoảng 5 RPM, 20 RPD → 200 câu mất 10 ngày).

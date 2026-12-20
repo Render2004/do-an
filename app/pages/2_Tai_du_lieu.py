@@ -18,7 +18,7 @@ sidebar_model_info()
 
 NONE = "(không có)"
 CLASS_TEXT = {0: "", 1: SENTIMENT_LABEL["positive"], 2: SENTIMENT_LABEL["neutral"], 3: SENTIMENT_LABEL["negative"]}
-SEC_PER_REVIEW = {True: 0.10, False: 0.04}     # đo trên CPU (CLAUDE.md, inference.py --benchmark)
+SEC_PER_REVIEW = {True: 0.10, False: 0.04}     # đo trên CPU (README.md, inference.py --benchmark)
 
 st.title("Tải dữ liệu")
 st.write("Tải lên file review xuất từ trang quản lý shop (**CSV** hoặc **Excel .xlsx**). Hệ thống phân tích "

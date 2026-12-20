@@ -1,7 +1,7 @@
 """
 db.py — Cơ sở dữ liệu SQLite của hệ thống (data/app.db): tạo bảng, nạp dữ liệu mẫu, lưu và truy vấn.
 
-Bảng (ERD, CLAUDE.md mục 6.4):
+Bảng (ERD, README.md mục 6.4):
     products    id, name, brand, category                                   một dòng / sản phẩm
     reviews     id, product_id, content, stars, source, source_id,
                 topic_id, topic_model, created_at                            một dòng / review
