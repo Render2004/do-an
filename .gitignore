@@ -17,3 +17,9 @@ __pycache__/
 
 # File khóa tạm của Microsoft Word
 ~$*
+
+# Chỉ dùng trên máy, không đưa lên git
+.claude/
+.agents/
+CLAUDE.md
+report/
