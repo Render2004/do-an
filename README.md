@@ -2,8 +2,6 @@
 
 *Aspect-based topic and sentiment analysis for Vietnamese product reviews*
 
-Đồ án tốt nghiệp ngành Khoa học dữ liệu và Trí tuệ nhân tạo, Khoa Khoa học máy tính, Trường Đại học Công nghệ Thông tin và Truyền thông Việt – Hàn (Đại học Đà Nẵng). Đồ án theo định hướng Khởi nghiệp và đổi mới sáng tạo, năm 2026.
-
 ## Mục lục
 
 1. [Tổng quan](#1-tổng-quan)
